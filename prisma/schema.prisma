@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Driver {
+  id          Int      @id @default(autoincrement())
+  name        String
+  documentNumber  String   @unique
+  city        String
+
+  trips       Trip[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("drivers")
+}
+
+model Trip {
+  id               Int      @id @default(autoincrement())
+
+  origin           String
+  destination      String
+  freightValue     Float
+
+  completedOnTime  Boolean
+
+  driverId         Int
+
+  driver           Driver   @relation(fields: [driverId], references: [id])
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@map("trips")
+}
